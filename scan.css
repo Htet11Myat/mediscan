@@ -1,0 +1,498 @@
+/* =========================================================
+   Scan page styles (scan.html)
+   Layers, bottom to top:
+   camera -> dark frame cut-out -> header / hint / controls
+   -> dim layer -> bottom sheets -> toast
+   ========================================================= */
+
+:root {
+  --navy: #162b66;
+  --ink: #111827;
+  --muted: #6b7280;
+  --line: #d9dde3;
+  --grey-screen: #c4c4c4;
+  --torch-bg: #cdd7e2;
+  --amber: #ffedd0;
+  --amber-text: #7a3e00;
+  --page-bg: #eef1f6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page-bg);
+  color: var(--ink);
+  font-family: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid #f2b632;
+  outline-offset: 2px;
+}
+
+svg {
+  display: block;
+}
+
+.phone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 390px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: #fff;
+  overflow: hidden;
+}
+
+@media (min-width: 500px) {
+  body {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    padding: 24px 0;
+  }
+
+  .phone {
+    height: 800px;
+    min-height: 0;
+    border-radius: 36px;
+    box-shadow: 0 12px 40px rgba(20, 30, 60, 0.2);
+  }
+}
+
+
+.scan-page {
+  --mint: #6ee7c8;
+  --good: #34d399;
+  --warn: #f2b632;
+  display: block;
+  background: radial-gradient(120% 80% at 50% 30%, #1d3a8a 0%, #0b1736 70%);
+  color: #fff;
+}
+
+/* ---------- Camera (fills the whole screen) ---------- */
+
+#reader {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border: 0 !important;
+  overflow: hidden;
+}
+
+#reader > div {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+}
+
+#reader video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+}
+
+#reader canvas {
+  display: none;
+}
+
+/* ---------- Header ---------- */
+
+.topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(18px + env(safe-area-inset-top)) 18px 0;
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+  animation: rise 0.5s ease both;
+}
+
+.spacer {
+  width: 44px;
+}
+
+/* Frosted-glass look used by the buttons */
+.glass {
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: transform 0.15s, background 0.2s, color 0.2s;
+}
+
+.glass:active,
+.btn:active {
+  transform: scale(0.96);
+}
+
+.back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+/* ---------- Scan frame ---------- */
+
+.stage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 80px 0 130px;
+}
+
+.frame {
+  position: relative;
+  width: min(82%, 320px);
+  height: 200px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.04);
+  /* The huge shadow dims everything except the frame. */
+  box-shadow: 0 0 0 100vmax rgba(7, 15, 40, 0.62);
+  animation: pop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both,
+             breathe 3s ease-in-out 0.6s infinite;
+}
+
+.corner {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border: 0 solid var(--mint);
+  transition: border-color 0.3s;
+}
+
+.corner.tl { top: -2px; left: -2px; border-top-width: 4px; border-left-width: 4px; border-top-left-radius: 22px; }
+.corner.tr { top: -2px; right: -2px; border-top-width: 4px; border-right-width: 4px; border-top-right-radius: 22px; }
+.corner.bl { bottom: -2px; left: -2px; border-bottom-width: 4px; border-left-width: 4px; border-bottom-left-radius: 22px; }
+.corner.br { bottom: -2px; right: -2px; border-bottom-width: 4px; border-right-width: 4px; border-bottom-right-radius: 22px; }
+
+/* The moving scan line */
+.laser {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 8%;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent, var(--mint) 20%, var(--mint) 80%, transparent);
+  box-shadow: 0 0 18px 4px rgba(110, 231, 200, 0.55);
+  animation: sweep 2.2s ease-in-out infinite alternate;
+  transition: opacity 0.25s;
+}
+
+.laser::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3px;
+  height: 46px;
+  background: linear-gradient(to top, rgba(110, 231, 200, 0.22), transparent);
+}
+
+/* Spinner while the camera starts */
+.loader {
+  position: absolute;
+  inset: 0;
+  display: none;
+  width: 34px;
+  height: 34px;
+  margin: auto;
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  border-top-color: var(--mint);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.starting .loader { display: block; }
+.starting .laser { opacity: 0; }
+
+/* Round badge shown after a scan */
+.badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin: -38px 0 0 -38px;
+  border-radius: 50%;
+  transform: scale(0);
+}
+
+.ok .badge,
+.warn .badge {
+  animation: badge 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
+}
+
+.badge .draw,
+.status .draw {
+  stroke-dasharray: 30;
+  stroke-dashoffset: 30;
+  animation: draw 0.4s ease 0.2s forwards;
+}
+
+/* Result states */
+.ok .frame { animation: none; transform: scale(1.03); transition: transform 0.3s; }
+.ok .corner { border-color: var(--good); }
+.ok .badge { background: var(--good); color: #06281d; }
+
+.warn .frame { animation: shake 0.5s; }
+.warn .corner { border-color: var(--warn); }
+.warn .badge { background: var(--warn); color: #3b2500; }
+
+.ok .laser,
+.warn .laser { opacity: 0; }
+
+.hint {
+  max-width: 82%;
+  margin: 0;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(8, 18, 48, 0.6);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+  animation: rise 0.6s 0.15s ease both;
+}
+
+/* ---------- Bottom controls ---------- */
+
+.controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(28px + env(safe-area-inset-bottom));
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  animation: rise 0.6s 0.25s ease both;
+}
+
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 56px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font: 600 14px "Montserrat", system-ui, sans-serif;
+}
+
+.torch {
+  --dot: #223566;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.torch rect { fill: var(--dot); }
+
+.torch[aria-pressed="true"] {
+  --dot: var(--warn);
+  background: var(--warn);
+  border-color: var(--warn);
+  color: #1b1300;
+  box-shadow: 0 0 26px rgba(242, 182, 50, 0.6);
+}
+
+/* ---------- Dim layer and bottom sheets ---------- */
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: rgba(4, 10, 30, 0.55);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s, visibility 0s 0.3s;
+}
+
+.scrim.show {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 22px calc(22px + env(safe-area-inset-bottom));
+  border-radius: 28px 28px 0 0;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.3);
+  transform: translateY(105%);
+  visibility: hidden;
+  transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.05), visibility 0s 0.45s;
+}
+
+.sheet.open {
+  transform: translateY(0);
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.sheet::before {
+  content: "";
+  align-self: center;
+  width: 42px;
+  height: 5px;
+  margin-bottom: 6px;
+  border-radius: 3px;
+  background: #d5d9e0;
+}
+
+.sheet h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.sheet p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.status {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  animation: badge 0.5s 0.15s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.status.ok { background: #d1fae5; color: #047857; }
+.status.warn { background: #fdecc8; color: #92580a; }
+
+.manual-input {
+  height: 52px;
+  padding: 0 14px;
+  border: 1.5px solid #8f9aa6;
+  border-radius: 12px;
+  font: 500 18px "Montserrat", system-ui, sans-serif;
+  letter-spacing: 1px;
+  text-align: center;
+}
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 0 18px;
+  border: 2px solid var(--navy);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--navy);
+  font: 700 15px "Montserrat", system-ui, sans-serif;
+  transition: transform 0.15s;
+}
+
+.btn.primary {
+  background: var(--navy);
+  color: #fff;
+}
+
+/* ---------- Toast ---------- */
+
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 118px;
+  z-index: 6;
+  max-width: 85%;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: #111827;
+  color: #fff;
+  font-size: 13px;
+  text-align: center;
+  transform: translateX(-50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.toast.show {
+  opacity: 1;
+}
+
+/* ---------- Animations ---------- */
+
+@keyframes sweep   { from { top: 8%; } to { top: 92%; } }
+@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+@keyframes pop     { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+@keyframes rise    { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes badge   { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes draw    { to { stroke-dashoffset: 0; } }
+@keyframes spin    { to { transform: rotate(360deg); } }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-9px); }
+  40%, 80% { transform: translateX(9px); }
+}
+
+/* People who turn off motion in their phone settings get a calm version */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .laser { top: 50%; }
+}
