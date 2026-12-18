@@ -1,7 +1,7 @@
 (function () {
   "use strict";
  
-  const INFO_PAGE = "medicine.html"; /* the medicine information page */
+  const INFO_PAGE = "medicine.html";
  
   const BARCODE_ICON =
     '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
@@ -16,7 +16,6 @@
  
   const list = document.getElementById("recentList");
  
-  /* Use real scan history if it exists, otherwise show the first two samples. */
   const history = getHistory()
     .filter(function (item) { return item.found; })
     .slice(0, 2);
