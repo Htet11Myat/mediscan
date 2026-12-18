@@ -8,30 +8,30 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-
   <link rel="stylesheet" href="scan.css">
 </head>
 <body>
   <main class="phone scan-page starting" id="app">
 
-    <!-- 1. Camera picture goes here (filled by the scanner library) -->
-    <div id="reader"></div>
-
-    <!-- 2. Header -->
     <header class="topbar">
-      <a class="glass back" href="index.html" aria-label="Back to home">
+      <a class="glass back" href="home.html" aria-label="Back to home">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M20 12H4M10 6l-6 6 6 6"/>
         </svg>
       </a>
-      <h1>Scan barcode</h1>
+      <h1>Scan</h1>
       <span class="spacer" aria-hidden="true"></span>
     </header>
 
-    <!-- 3. Scan frame and hint -->
     <section class="stage">
+      <div class="lead">
+        <h2>Point at the barcode</h2>
+        <p>Look on the side or back of the pack</p>
+      </div>
+
       <div class="frame" id="frame">
+        <div id="reader"></div>
         <i class="corner tl"></i><i class="corner tr"></i>
         <i class="corner bl"></i><i class="corner br"></i>
         <div class="laser"></div>
@@ -41,7 +41,6 @@
       <p class="hint" id="hint" role="status">Starting camera…</p>
     </section>
 
-    <!-- 4. Bottom buttons -->
     <div class="controls">
       <button id="manualOpen" class="glass pill" type="button">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -63,7 +62,6 @@
       </button>
     </div>
 
-    <!-- 5. Dim layer, result sheet, manual entry sheet -->
     <div id="scrim" class="scrim"></div>
 
     <div id="sheet" class="sheet" role="dialog" aria-live="polite" aria-label="Scan result"></div>
