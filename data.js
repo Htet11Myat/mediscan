@@ -40,7 +40,6 @@ function getHistory() {
   }
 }
  
-/* entry = { code, name, use, found } */
 function saveHistory(entry) {
   const list = getHistory().filter(function (item) {
     return item.code !== entry.code;
@@ -48,7 +47,5 @@ function saveHistory(entry) {
   list.unshift(Object.assign({}, entry, { time: Date.now() }));
   try {
     localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 50)));
-  } catch (error) {
-    /* storage full or blocked: ignore, the app still works */
-  }
+  } catch (error) {}
 }
