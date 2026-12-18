@@ -1,14 +1,8 @@
-/* =========================================================
-   Scan page: camera, barcode reading, flashlight, result
-   Library: html5-qrcode (loaded in scan.html)
-   ========================================================= */
-
 (function () {
   "use strict";
 
-  const INFO_PAGE = "medicine.html"; /* the medicine information page */
+  const INFO_PAGE = "medicine.html";
 
-  /* ---------- Elements ---------- */
   const app = document.getElementById("app");
   const badge = document.getElementById("badge");
   const hint = document.getElementById("hint");
@@ -22,7 +16,6 @@
 
   const HINT_TEXT = "Hold the barcode inside the frame";
 
-  /* Icons (the "draw" class makes the line animate in) */
   const ICON_OK =
     '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
     'stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -33,14 +26,9 @@
     'stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<path class="draw" d="M12 6v8"/><path class="draw" d="M12 18.5v.01"/></svg>';
 
-  /* ---------- State ---------- */
   let scanner = null;
   let torchOn = false;
-  let locked = false; /* true while a result is on screen */
-
-  /* =======================================================
-     1. Start the camera
-     ======================================================= */
+  let locked = false; 
 
   async function startScanner() {
     if (typeof Html5Qrcode === "undefined") {
@@ -57,10 +45,10 @@
 
     try {
       await scanner.start(
-        { facingMode: "environment" },   /* back camera */
-        { fps: 10 },
+        { facingMode: "environment" },
+        { fps: 10, aspectRatio: 1 },
         onDecoded,
-        function () { /* no barcode in this frame: ignore */ }
+        function () { }
       );
       app.classList.remove("starting");
       hint.textContent = HINT_TEXT;
@@ -80,16 +68,12 @@
     openManual(message);
   }
 
-  /* =======================================================
-     2. A barcode was read
-     ======================================================= */
-
   function onDecoded(text) {
     if (locked) return;
     locked = true;
 
     if (navigator.vibrate) navigator.vibrate(80);
-    try { scanner.pause(true); } catch (error) { /* already paused */ }
+    try { scanner.pause(true); } catch (error) {  }
 
     handleCode(text);
   }
@@ -109,7 +93,6 @@
       found: Boolean(medicine)
     });
 
-    /* Show the tick (or warning) on the frame first, then the sheet */
     setState(medicine ? "ok" : "warn");
     setTimeout(function () { showSheet(medicine, code); }, 700);
   }
@@ -122,10 +105,6 @@
       badge.innerHTML = state === "ok" ? ICON_OK : ICON_WARN;
     }
   }
-
-  /* =======================================================
-     3. Result sheet
-     ======================================================= */
 
   function showSheet(medicine, code) {
     sheet.textContent = "";
@@ -180,9 +159,6 @@
     }
   }
 
-  /* =======================================================
-     4. Type the number by hand
-     ======================================================= */
 
   function openManual(message) {
     manualMsg.textContent = message || "Can't scan? Type the digits printed under the barcode.";
@@ -196,10 +172,6 @@
     if (!sheet.classList.contains("open")) scrim.classList.remove("show");
     manualCode.blur();
   }
-
-  /* =======================================================
-     5. Flashlight (torch)
-     ======================================================= */
 
   async function toggleTorch() {
     try {
@@ -217,10 +189,6 @@
     }
   }
 
-  /* =======================================================
-     6. Small helpers
-     ======================================================= */
-
   let toastTimer = null;
 
   function toast(message) {
@@ -231,10 +199,6 @@
       toastEl.classList.remove("show");
     }, 2500);
   }
-
-  /* =======================================================
-     7. Wire everything up
-     ======================================================= */
 
   torchBtn.addEventListener("click", toggleTorch);
   document.getElementById("manualOpen").addEventListener("click", function () { openManual(); });
@@ -260,7 +224,7 @@
 
   window.addEventListener("pagehide", function () {
     if (scanner) {
-      try { scanner.stop(); } catch (error) { /* already stopped */ }
+      try { scanner.stop(); } catch (error) {  }
     }
   });
 
