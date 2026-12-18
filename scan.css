@@ -1,10 +1,3 @@
-/* =========================================================
-   Scan page styles (scan.html)
-   Layers, bottom to top:
-   camera -> dark frame cut-out -> header / hint / controls
-   -> dim layer -> bottom sheets -> toast
-   ========================================================= */
-
 :root {
   --navy: #162b66;
   --ink: #111827;
@@ -77,43 +70,44 @@ svg {
   }
 }
 
-
 .scan-page {
   --mint: #6ee7c8;
   --good: #34d399;
   --warn: #f2b632;
   display: block;
-  background: radial-gradient(120% 80% at 50% 30%, #1d3a8a 0%, #0b1736 70%);
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1.6px) 0 0 / 22px 22px,
+    linear-gradient(180deg, #11245a 0%, #0b1736 55%, #070e26 100%);
   color: #fff;
 }
 
-/* ---------- Camera (fills the whole screen) ---------- */
-
-#reader {
+.scan-page::before,
+.scan-page::after {
+  content: "";
   position: absolute;
-  inset: 0;
   z-index: 0;
-  border: 0 !important;
-  overflow: hidden;
+  border-radius: 50%;
+  filter: blur(60px);
+  pointer-events: none;
 }
 
-#reader > div {
-  width: 100% !important;
-  height: 100% !important;
-  min-height: 0 !important;
+.scan-page::before {
+  top: -80px;
+  right: -90px;
+  width: 280px;
+  height: 280px;
+  background: rgba(110, 231, 200, 0.28);
+  animation: drift 9s ease-in-out infinite alternate;
 }
 
-#reader video {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: cover;
+.scan-page::after {
+  bottom: -100px;
+  left: -110px;
+  width: 320px;
+  height: 320px;
+  background: rgba(59, 99, 220, 0.4);
+  animation: drift 11s ease-in-out infinite alternate-reverse;
 }
-
-#reader canvas {
-  display: none;
-}
-
-/* ---------- Header ---------- */
 
 .topbar {
   position: absolute;
@@ -131,7 +125,6 @@ svg {
   margin: 0;
   font-size: 17px;
   font-weight: 600;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
   animation: rise 0.5s ease both;
 }
 
@@ -139,10 +132,9 @@ svg {
   width: 44px;
 }
 
-/* Frosted-glass look used by the buttons */
 .glass {
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: rgba(255, 255, 255, 0.12);
   color: #fff;
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
@@ -162,8 +154,6 @@ svg {
   border-radius: 50%;
 }
 
-/* ---------- Scan frame ---------- */
-
 .stage {
   position: absolute;
   inset: 0;
@@ -172,47 +162,114 @@ svg {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 24px;
-  padding: 80px 0 130px;
+  gap: 22px;
+  padding: 76px 0 120px;
 }
+
+.lead {
+  text-align: center;
+  animation: rise 0.5s 0.05s ease both;
+}
+
+.lead h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.lead p {
+  margin: 4px 0 0;
+  color: #b9c6e6;
+  font-size: 14px;
+}
+
 
 .frame {
   position: relative;
-  width: min(82%, 320px);
-  height: 200px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 22px;
-  background: rgba(255, 255, 255, 0.04);
-  /* The huge shadow dims everything except the frame. */
-  box-shadow: 0 0 0 100vmax rgba(7, 15, 40, 0.62);
-  animation: pop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both,
-             breathe 3s ease-in-out 0.6s infinite;
+  width: min(80%, 310px, max(210px, calc(100dvh - 400px)));
+  aspect-ratio: 1;
+  border-radius: 28px;
+  background: #0a1330;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 24px 60px rgba(0, 0, 0, 0.5),
+    0 0 50px rgba(110, 231, 200, 0.14);
+  animation: pop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+#reader {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border: 0 !important;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+#reader > div {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+}
+
+#reader video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+}
+
+#reader canvas {
+  display: none;
+}
+
+.frame::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border: 2px solid rgba(110, 231, 200, 0.55);
+  border-radius: 30px;
+  animation: ring 2.6s ease-out infinite;
+}
+
+.frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: transparent;
+  pointer-events: none;
+  transition: background 0.3s;
 }
 
 .corner {
   position: absolute;
-  width: 34px;
-  height: 34px;
+  z-index: 2;
+  width: 38px;
+  height: 38px;
   border: 0 solid var(--mint);
+  filter: drop-shadow(0 0 6px rgba(110, 231, 200, 0.6));
   transition: border-color 0.3s;
 }
 
-.corner.tl { top: -2px; left: -2px; border-top-width: 4px; border-left-width: 4px; border-top-left-radius: 22px; }
-.corner.tr { top: -2px; right: -2px; border-top-width: 4px; border-right-width: 4px; border-top-right-radius: 22px; }
-.corner.bl { bottom: -2px; left: -2px; border-bottom-width: 4px; border-left-width: 4px; border-bottom-left-radius: 22px; }
-.corner.br { bottom: -2px; right: -2px; border-bottom-width: 4px; border-right-width: 4px; border-bottom-right-radius: 22px; }
+.corner.tl { top: -7px; left: -7px; border-top-width: 5px; border-left-width: 5px; border-top-left-radius: 30px; }
+.corner.tr { top: -7px; right: -7px; border-top-width: 5px; border-right-width: 5px; border-top-right-radius: 30px; }
+.corner.bl { bottom: -7px; left: -7px; border-bottom-width: 5px; border-left-width: 5px; border-bottom-left-radius: 30px; }
+.corner.br { bottom: -7px; right: -7px; border-bottom-width: 5px; border-right-width: 5px; border-bottom-right-radius: 30px; }
 
-/* The moving scan line */
 .laser {
   position: absolute;
-  left: 12px;
-  right: 12px;
+  z-index: 2;
+  left: 14px;
+  right: 14px;
   top: 8%;
   height: 3px;
   border-radius: 3px;
   background: linear-gradient(90deg, transparent, var(--mint) 20%, var(--mint) 80%, transparent);
   box-shadow: 0 0 18px 4px rgba(110, 231, 200, 0.55);
-  animation: sweep 2.2s ease-in-out infinite alternate;
+  animation: sweep 2.4s ease-in-out infinite alternate;
   transition: opacity 0.25s;
 }
 
@@ -222,17 +279,17 @@ svg {
   left: 0;
   right: 0;
   bottom: 3px;
-  height: 46px;
+  height: 50px;
   background: linear-gradient(to top, rgba(110, 231, 200, 0.22), transparent);
 }
 
-/* Spinner while the camera starts */
 .loader {
   position: absolute;
+  z-index: 2;
   inset: 0;
   display: none;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   margin: auto;
   border: 3px solid rgba(255, 255, 255, 0.25);
   border-top-color: var(--mint);
@@ -243,16 +300,16 @@ svg {
 .starting .loader { display: block; }
 .starting .laser { opacity: 0; }
 
-/* Round badge shown after a scan */
 .badge {
   position: absolute;
+  z-index: 3;
   top: 50%;
   left: 50%;
   display: grid;
   place-items: center;
-  width: 76px;
-  height: 76px;
-  margin: -38px 0 0 -38px;
+  width: 84px;
+  height: 84px;
+  margin: -42px 0 0 -42px;
   border-radius: 50%;
   transform: scale(0);
 }
@@ -269,33 +326,33 @@ svg {
   animation: draw 0.4s ease 0.2s forwards;
 }
 
-/* Result states */
-.ok .frame { animation: none; transform: scale(1.03); transition: transform 0.3s; }
+.ok .frame::after { background: rgba(6, 40, 29, 0.5); }
 .ok .corner { border-color: var(--good); }
 .ok .badge { background: var(--good); color: #06281d; }
 
 .warn .frame { animation: shake 0.5s; }
+.warn .frame::after { background: rgba(59, 37, 0, 0.5); }
 .warn .corner { border-color: var(--warn); }
 .warn .badge { background: var(--warn); color: #3b2500; }
 
 .ok .laser,
-.warn .laser { opacity: 0; }
+.warn .laser,
+.ok .frame::before,
+.warn .frame::before { opacity: 0; animation: none; }
 
 .hint {
-  max-width: 82%;
+  max-width: 86%;
   margin: 0;
   padding: 9px 18px;
   border-radius: 999px;
-  background: rgba(8, 18, 48, 0.6);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   font-size: 14px;
   font-weight: 500;
   text-align: center;
   animation: rise 0.6s 0.15s ease both;
 }
 
-/* ---------- Bottom controls ---------- */
 
 .controls {
   position: absolute;
@@ -340,7 +397,6 @@ svg {
   box-shadow: 0 0 26px rgba(242, 182, 50, 0.6);
 }
 
-/* ---------- Dim layer and bottom sheets ---------- */
 
 .scrim {
   position: absolute;
@@ -448,7 +504,6 @@ svg {
   color: #fff;
 }
 
-/* ---------- Toast ---------- */
 
 .toast {
   position: absolute;
@@ -472,22 +527,21 @@ svg {
   opacity: 1;
 }
 
-/* ---------- Animations ---------- */
 
-@keyframes sweep   { from { top: 8%; } to { top: 92%; } }
-@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025); } }
-@keyframes pop     { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
-@keyframes rise    { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-@keyframes badge   { from { transform: scale(0); } to { transform: scale(1); } }
-@keyframes draw    { to { stroke-dashoffset: 0; } }
-@keyframes spin    { to { transform: rotate(360deg); } }
+@keyframes sweep { from { top: 8%; } to { top: 92%; } }
+@keyframes ring  { 0% { transform: scale(1); opacity: 0.7; } 100% { transform: scale(1.14); opacity: 0; } }
+@keyframes drift { from { transform: translate(0, 0); } to { transform: translate(-30px, 40px); } }
+@keyframes pop   { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+@keyframes rise  { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes badge { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes draw  { to { stroke-dashoffset: 0; } }
+@keyframes spin  { to { transform: rotate(360deg); } }
 @keyframes shake {
   0%, 100% { transform: translateX(0); }
   20%, 60% { transform: translateX(-9px); }
   40%, 80% { transform: translateX(9px); }
 }
 
-/* People who turn off motion in their phone settings get a calm version */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
