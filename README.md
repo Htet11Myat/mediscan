@@ -17,7 +17,7 @@ Everyone has their own files, so we don't step on each other's work.
 | Person | Part | Files |
 |---|---|---|
 | [Iras] | scanning | `scan.html`, `scan.css`, `scan.js`, `data.js`, `dashboard.js`, `home.html`, `home.css` |
-| [Shaima] | Medicine info page | `info.html`, `info.css`, `info.js` |
+| [Shaima] | Medicine info page | `index.html`, `style.css`, `script.js` |
 
 
 Write your own files above.
