@@ -1,0 +1,132 @@
+/* ---------- Base: reset, colours, and the phone-shaped frame ---------- */
+
+:root {
+  --navy: #162b66;
+  --ink: #111827;
+  --muted: #6b7280;
+  --amber: #ffedd0;
+  --amber-text: #7a3e00;
+  --page-bg: #eef1f6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page-bg);
+  color: var(--ink);
+  font-family: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid #f2b632;
+  outline-offset: 2px;
+}
+
+svg {
+  display: block;
+}
+
+/* On a phone the app fills the screen. On a desktop it shows as a phone. */
+.phone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 390px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: #fff;
+  overflow: hidden;
+}
+
+@media (min-width: 500px) {
+  body {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    padding: 24px 0;
+  }
+
+  .phone {
+    height: 800px;
+    min-height: 0;
+    border-radius: 36px;
+    box-shadow: 0 12px 40px rgba(20, 30, 60, 0.2);
+  }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Test barcodes page (for the team, not for customers) ---------- */
+
+body {
+  display: block;
+  padding: 20px;
+}
+
+.wrap {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+h1 {
+  margin: 0 0 6px;
+  font-size: 24px;
+}
+
+.lead {
+  margin: 0 0 20px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.tile {
+  padding: 14px;
+  border: 1px solid #e3e6ea;
+  border-radius: 14px;
+  background: #fff;
+  text-align: center;
+}
+
+.tile h2 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.tile svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
