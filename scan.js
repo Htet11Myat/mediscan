@@ -1,5 +1,8 @@
+
 (function () {
   "use strict";
+
+  if (!Auth.require()) return; 
 
   const INFO_PAGE = "medicine.html";
 
@@ -30,6 +33,7 @@
   let torchOn = false;
   let locked = false; 
 
+
   async function startScanner() {
     if (typeof Html5Qrcode === "undefined") {
       cameraFailed("The scanner could not load. Check your internet connection.");
@@ -45,7 +49,7 @@
 
     try {
       await scanner.start(
-        { facingMode: "environment" },
+        { facingMode: "environment" },   
         { fps: 10, aspectRatio: 1 },
         onDecoded,
         function () { }
@@ -67,6 +71,7 @@
     scanner = null;
     openManual(message);
   }
+
 
   function onDecoded(text) {
     if (locked) return;
@@ -106,6 +111,7 @@
     }
   }
 
+
   function showSheet(medicine, code) {
     sheet.textContent = "";
 
@@ -138,7 +144,7 @@
 
       const home = document.createElement("a");
       home.className = "btn primary";
-      home.href = "index.html";
+      home.href = "search.html";
       home.textContent = "Search by name";
 
       sheet.append(status, title, note, home, again);
@@ -173,6 +179,7 @@
     manualCode.blur();
   }
 
+
   async function toggleTorch() {
     try {
       const torch = scanner.getRunningTrackCameraCapabilities().torchFeature();
@@ -189,6 +196,7 @@
     }
   }
 
+
   let toastTimer = null;
 
   function toast(message) {
@@ -199,6 +207,7 @@
       toastEl.classList.remove("show");
     }, 2500);
   }
+
 
   torchBtn.addEventListener("click", toggleTorch);
   document.getElementById("manualOpen").addEventListener("click", function () { openManual(); });
