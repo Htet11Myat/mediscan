@@ -1,44 +1,36 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Medicine Info</title>
-  <link rel="stylesheet" href="medicine.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>MediScan - Medicine information</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/medicine.css">
 </head>
 <body>
+  <main class="phone">
+    <div class="screen">
+      <header class="top">
+        <button class="icon-btn" id="backBtn" type="button" aria-label="Go back">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>
+        </button>
+        <button class="icon-btn fav" id="favBtn" type="button" aria-label="Save to favourites" aria-pressed="false" hidden>
+          <svg width="26" height="26" viewBox="0 0 24 24" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.5-7 10-7 10z"/></svg>
+        </button>
+      </header>
 
-  <div class="phone">
-    <button class="back">←</button>
-
-    <h1 id="name">Medicine name</h1>
-    <p id="form">Tablets</p>
-
-    <div class="card">
-      <h2>Active Ingredients</h2>
-      <p id="ingredients">Salt, Sugar</p>
+      <div id="content"></div>
     </div>
 
-    <div class="card">
-      <h2>Used for</h2>
-      <p id="usedFor">Low blood sugar</p>
-    </div>
+    <div id="toast" class="toast" role="status"></div>
+    <nav id="tabbar" data-active=""></nav>
+  </main>
 
-    <div class="card">
-      <h2>Warnings</h2>
-      <p id="warnings">Dangerous for children</p>
-    </div>
-
-    <div class="card">
-      <h2>Storage</h2>
-      <p id="storage">Dry places</p>
-    </div>
-
-    <div class="disclaimer">
-      For information only. Not medical advice. Ask a pharmacist or doctor.
-    </div>
-  </div>
-
-  <script src="medicine.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/medicine.js"></script>
 </body>
 </html>
