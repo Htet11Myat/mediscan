@@ -1,61 +1,98 @@
-// 1. Data for the 5 medicines
-const medicines = {
-  prospan: {
-    name: "Prospan Syrup",
-    form: "Syrup",
-    ingredients: "Ivy leaf dry extract (Hedera helix), 35 mg per 5 ml.",
-    usedFor: "Relieving cough and loosening mucus in chesty coughs and bronchitis.",
-    warnings: "Do not use if allergic to ivy or related plants. Keep out of reach of children. Ask a doctor before giving to young children, or if pregnant or breastfeeding.",
-    storage: "Do not store above 25°C. Use within 6 months of opening."
-  },
-  iberet: {
-    name: "Iberet Folic 500",
-    form: "Tablets",
-    ingredients: "Ferrous sulfate 525 mg (105 mg iron), vitamin C 500 mg, folic acid 800 mcg, vitamin B12 and other B vitamins.",
-    usedFor: "Treating and preventing iron deficiency, including during pregnancy.",
-    warnings: "Not for people with pernicious anaemia, thalassemia or iron overload. Not for children. Iron overdose in children can be fatal, so keep out of reach. Can cause dark stools. Swallow whole.",
-    storage: "Store below 30°C, away from children."
-  },
-  prograf: {
-    name: "Prograf 5mg",
-    form: "Capsules",
-    ingredients: "Tacrolimus 5 mg.",
-    usedFor: "Preventing rejection of transplanted organs (such as kidney, liver or heart).",
-    warnings: "Prescription only. Weakens the immune system, which raises the risk of infections. Do not use if allergic to tacrolimus or macrolide antibiotics. Never switch brands or forms without your doctor.",
-    storage: "Keep in the original package, in a dry place, away from moisture, heat and light."
-  },
-  amoclan: {
-    name: "Amoclan 1 GM",
-    form: "Tablets",
-    ingredients: "Amoxicillin 875 mg and clavulanic acid 125 mg.",
-    usedFor: "Bacterial infections such as chest, sinus, ear, skin and urinary infections. Does not work for colds or flu.",
-    warnings: "Do not use if allergic to penicillin. Tell your doctor about liver problems. Stop and seek help for a rash or severe diarrhea. May reduce the effect of birth control pills.",
-    storage: "Store in a dry place at room temperature, away from children."
-  },
-  zomax: {
-    name: "Zomax 500",
-    form: "Tablets",
-    ingredients: "Azithromycin 500 mg.",
-    usedFor: "Bacterial infections of the throat, sinuses, chest, ears and skin.",
-    warnings: "Do not use if allergic to azithromycin or erythromycin. Tell your doctor about liver or heart rhythm problems, or if you take warfarin. Seek medical advice for severe diarrhea.",
-    storage: "Store at room temperature (20–25°C), away from heat and moisture."
+
+(function () {
+  "use strict";
+
+  if (!Auth.require()) return;
+
+  const content = document.getElementById("content");
+  const favBtn = document.getElementById("favBtn");
+  const toastEl = document.getElementById("toast");
+
+  const code = new URLSearchParams(location.search).get("code") || "";
+  const medicine = findMedicine(code);
+
+
+  document.getElementById("backBtn").addEventListener("click", function () {
+    if (history.length > 1) history.back();
+    else location.href = "index.html";
+  });
+
+
+  const svg = function (inner) {
+    return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+      'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + "</svg>";
+  };
+
+  const ICONS = {
+    ingredient: svg('<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>'),
+    use: svg('<path d="M20 6L9 17l-5-5"/>'),
+    warning: svg('<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/>'),
+    storage: svg('<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>')
+  };
+
+
+  function card(index, key, title, bodyHtml) {
+    return '<article class="card" style="--i:' + index + '">' +
+      "<h2><span class=\"ico\">" + ICONS[key] + "</span>" + title + "</h2>" + bodyHtml + "</article>";
   }
-};
 
-// 2. Fill the page with one medicine
-function showMedicine(key) {
-  const m = medicines[key];
-  if (!m) return;
+  function showMedicine(m) {
+    const cat = CATEGORIES[m.cat];
+    const pills = m.ingredient.split(",").map(function (part) {
+      return "<span>" + esc(part.trim()) + "</span>";
+    }).join("");
 
-  document.getElementById("name").textContent = m.name;
-  document.getElementById("form").textContent = m.form;
-  document.getElementById("ingredients").textContent = m.ingredients;
-  document.getElementById("usedFor").textContent = m.usedFor;
-  document.getElementById("warnings").textContent = m.warnings;
-  document.getElementById("storage").textContent = m.storage;
-}
+    document.title = "MediScan - " + m.name;
 
-// 3. Show a medicine when the page loads (change "prospan" to test others)
-const params = new URLSearchParams(window.location.search);
-const chosen = params.get("medicine") || "prospan";
-showMedicine(chosen);
+    content.innerHTML =
+      '<section class="hero">' +
+        '<div class="hero-art">' + artFor(m) + "</div>" +
+        "<div>" +
+          '<span class="chip" style="--c:' + cat.color + '">' + esc(cat.label) + "</span>" +
+          "<h1>" + esc(m.name) + "</h1>" +
+          '<p class="form">' + esc(m.form) + "</p>" +
+        "</div>" +
+      "</section>" +
+      card(0, "ingredient", "Active ingredients", '<div class="pills">' + pills + "</div>") +
+      card(1, "use", "Used for", "<p>" + esc(m.use) + "</p>") +
+      card(2, "warning", "Warnings", "<p>" + esc(m.warnings) + "</p>") +
+      card(3, "storage", "Storage", "<p>" + esc(m.storage) + "</p>") +
+      '<p class="source">' + esc(SOURCE_NOTE) + " Barcode: " + esc(m.barcode) + "</p>" +
+      '<p class="disclaimer">For information only. Not medical advice. Ask a pharmacist or doctor.</p>';
+
+    favBtn.hidden = false;
+    favBtn.setAttribute("aria-pressed", String(isFav(m.barcode)));
+    favBtn.addEventListener("click", function () {
+      const now = toggleFav(m.barcode);
+      favBtn.setAttribute("aria-pressed", String(now));
+      favBtn.setAttribute("aria-label", now ? "Remove from favourites" : "Save to favourites");
+      toast(now ? "Saved to favourites" : "Removed from favourites");
+    });
+    if (isFav(m.barcode)) favBtn.setAttribute("aria-label", "Remove from favourites");
+  }
+
+  function showNotFound() {
+    document.title = "MediScan - Not found";
+    content.innerHTML =
+      '<section class="empty">' +
+        '<div class="hero-art" style="margin:0 auto;width:96px;height:96px">' + packArt("#8a94a6") + "</div>" +
+        "<h1>Medicine not found</h1>" +
+        "<p>" + (code ? "We don't have a medicine with the code " + esc(code) + " yet." : "No medicine was chosen.") + "</p>" +
+        '<div class="empty-actions">' +
+          '<a class="btn primary" href="search.html">Search by name</a>' +
+          '<a class="btn" href="scan.html">Scan another barcode</a>' +
+        "</div>" +
+      "</section>";
+  }
+
+  let toastTimer = null;
+  function toast(message) {
+    toastEl.textContent = message;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 1800);
+  }
+
+  if (medicine) showMedicine(medicine);
+  else showNotFound();
+})();
